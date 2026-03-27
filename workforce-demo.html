@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workforce Digital Twin - Working Demo</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1a1a1a;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+        }
+        
+        #gameCanvas {
+            display: block;
+            margin: 0 auto;
+            background: #2d2d2d;
+            border: 2px solid #00ff00;
+        }
+        
+        .ui-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            padding: 15px;
+            color: #00ff00;
+            font-size: 12px;
+        }
+        
+        .employee {
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff00;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            padding: 15px;
+            color: #00ff00;
+        }
+        
+        button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 8px 15px;
+            margin: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+        }
+        
+        button:hover {
+            background: #00cc00;
+        }
+        
+        .metrics {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            padding: 15px;
+            color: #00ff00;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    
+    <div class="metrics">
+        <h3>📊 WORKFORCE METRICS</h3>
+        <div id="productivity">Productivity: 85%</div>
+        <div id="stress">Avg Stress: 35%</div>
+        <div id="focus">Avg Focus: 78%</div>
+        <div id="meetings">Active Meetings: 1</div>
+    </div>
+    
+    <div class="ui-panel">
+        <h3>👥 EMPLOYEES</h3>
+        <div id="employeeList"></div>
+    </div>
+    
+    <div class="controls">
+        <h3>🎮 WHAT-IF CONTROLS</h3>
+        <button onclick="addMeeting()">Add Meeting</button>
+        <button onclick="addInterruption()">Add Interruption</button>
+        <button onclick="increaseWorkload()">Increase Workload</button>
+        <button onclick="addEmployee()">Add Employee</button>
+        <button onclick="removeEmployee()">Remove Employee</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Asset loading
+        const assets = {
+            characters: [],
+            desks: null,
+            floors: null,
+            walls: null,
+            loaded: false
+        };
+        
+        // Load character sprites
+        function loadAssets() {
+            const characterPaths = [
+                'pixel-agents-main/pixel-agents-main/dist/webview/assets/characters/char_0.png',
+                'pixel-agents-main/pixel-agents-main/dist/webview/assets/characters/char_1.png',
+                'pixel-agents-main/pixel-agents-main/dist/webview/assets/characters/char_2.png',
+                'pixel-agents-main/pixel-agents-main/dist/webview/assets/characters/char_3.png',
+                'pixel-agents-main/pixel-agents-main/dist/webview/assets/characters/char_4.png',
+                'pixel-agents-main/pixel-agents-main/dist/webview/assets/characters/char_5.png'
+            ];
+            
+            let loadedCount = 0;
+            const totalAssets = characterPaths.length;
+            
+            characterPaths.forEach((path, index) => {
+                const img = new Image();
+                img.onload = () => {
+                    loadedCount++;
+                    if (loadedCount === totalAssets) {
+                        assets.loaded = true;
+                        console.log('All assets loaded!');
+                    }
+                };
+                img.onerror = () => {
+                    console.log(`Failed to load: ${path}`);
+                    loadedCount++;
+                    if (loadedCount === totalAssets) {
+                        assets.loaded = true;
+                    }
+                };
+                img.src = path;
+                assets.characters[index] = img;
+            });
+        }
+        
+        // Employee data with sprite assignments
+        let employees = [
+            { id: 1, name: 'Frontend Dev', x: 150, y: 200, targetX: 150, targetY: 200, spriteIndex: 0, stress: 0.3, focus: 0.8, productivity: 0.85, task: 'Coding React Components', animFrame: 0, direction: 'down' },
+            { id: 2, name: 'Backend Dev', x: 250, y: 200, targetX: 250, targetY: 200, spriteIndex: 1, stress: 0.2, focus: 0.9, productivity: 0.92, task: 'API Development', animFrame: 0, direction: 'down' },
+            { id: 3, name: 'DevOps', x: 350, y: 200, targetX: 350, targetY: 200, spriteIndex: 2, stress: 0.4, focus: 0.7, productivity: 0.78, task: 'Infrastructure Setup', animFrame: 0, direction: 'down' },
+            { id: 4, name: 'QA Engineer', x: 450, y: 200, targetX: 450, targetY: 200, spriteIndex: 3, stress: 0.25, focus: 0.85, productivity: 0.88, task: 'Testing Features', animFrame: 0, direction: 'down' },
+            { id: 5, name: 'Designer', x: 550, y: 200, targetX: 550, targetY: 200, spriteIndex: 4, stress: 0.15, focus: 0.95, productivity: 0.91, task: 'UI/UX Design', animFrame: 0, direction: 'down' },
+            { id: 6, name: 'Product Manager', x: 650, y: 200, targetX: 650, targetY: 200, spriteIndex: 5, stress: 0.5, focus: 0.6, productivity: 0.75, task: 'Planning Sprint', animFrame: 0, direction: 'down' }
+        ];
+        
+        // Office layout
+        const desks = [
+            { x: 120, y: 180, width: 60, height: 40 },
+            { x: 220, y: 180, width: 60, height: 40 },
+            { x: 320, y: 180, width: 60, height: 40 },
+            { x: 420, y: 180, width: 60, height: 40 },
+            { x: 520, y: 180, width: 60, height: 40 },
+            { x: 620, y: 180, width: 60, height: 40 }
+        ];
+        
+        const meetingRoom = { x: 300, y: 400, width: 200, height: 100 };
+        let meetingActive = false;
+        let meetingParticipants = [];
+        
+        // Animation variables
+        let animationFrame = 0;
+        
+        function drawOffice() {
+            // Clear canvas
+            ctx.fillStyle = '#2d2d2d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw pixel art style floor pattern
+            const tileSize = 32;
+            for (let x = 0; x < canvas.width; x += tileSize) {
+                for (let y = 0; y < canvas.height; y += tileSize) {
+                    // Alternating floor pattern
+                    const isEven = (Math.floor(x / tileSize) + Math.floor(y / tileSize)) % 2 === 0;
+                    ctx.fillStyle = isEven ? '#4a4a4a' : '#3d3d3d';
+                    ctx.fillRect(x, y, tileSize, tileSize);
+                    
+                    // Add subtle grid lines
+                    ctx.strokeStyle = '#2a2a2a';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(x, y, tileSize, tileSize);
+                }
+            }
+            
+            // Draw office walls
+            ctx.fillStyle = '#654321';
+            ctx.fillRect(0, 0, canvas.width, 20); // Top wall
+            ctx.fillRect(0, 0, 20, canvas.height); // Left wall
+            ctx.fillRect(canvas.width - 20, 0, 20, canvas.height); // Right wall
+            ctx.fillRect(0, canvas.height - 20, canvas.width, 20); // Bottom wall
+            
+            // Draw desks with pixel art style
+            desks.forEach((desk, index) => {
+                // Desk surface
+                ctx.fillStyle = '#8b4513';
+                ctx.fillRect(desk.x, desk.y, desk.width, desk.height);
+                
+                // Desk legs
+                ctx.fillStyle = '#654321';
+                ctx.fillRect(desk.x + 5, desk.y + desk.height, 8, 15);
+                ctx.fillRect(desk.x + desk.width - 13, desk.y + desk.height, 8, 15);
+                
+                // Computer monitor
+                ctx.fillStyle = '#000';
+                ctx.fillRect(desk.x + 15, desk.y - 20, 30, 20);
+                ctx.fillStyle = '#333';
+                ctx.fillRect(desk.x + 17, desk.y - 18, 26, 16);
+                
+                // Screen glow
+                ctx.fillStyle = '#00ff00';
+                ctx.fillRect(desk.x + 19, desk.y - 16, 22, 12);
+                
+                // Keyboard
+                ctx.fillStyle = '#ddd';
+                ctx.fillRect(desk.x + 10, desk.y + 10, 40, 15);
+                
+                // Desk outline
+                ctx.strokeStyle = '#654321';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(desk.x, desk.y, desk.width, desk.height);
+            });
+            
+            // Draw meeting room with more detail
+            ctx.fillStyle = meetingActive ? '#4a4a4a' : '#3a3a3a';
+            ctx.fillRect(meetingRoom.x, meetingRoom.y, meetingRoom.width, meetingRoom.height);
+            
+            // Meeting table
+            ctx.fillStyle = '#8b4513';
+            ctx.fillRect(meetingRoom.x + 50, meetingRoom.y + 30, 100, 40);
+            
+            // Chairs around table
+            const chairPositions = [
+                { x: meetingRoom.x + 30, y: meetingRoom.y + 40 },
+                { x: meetingRoom.x + 170, y: meetingRoom.y + 40 },
+                { x: meetingRoom.x + 75, y: meetingRoom.y + 15 },
+                { x: meetingRoom.x + 125, y: meetingRoom.y + 15 },
+                { x: meetingRoom.x + 75, y: meetingRoom.y + 85 },
+                { x: meetingRoom.x + 125, y: meetingRoom.y + 85 }
+            ];
+            
+            chairPositions.forEach(chair => {
+                ctx.fillStyle = '#654321';
+                ctx.fillRect(chair.x, chair.y, 20, 20);
+                ctx.fillRect(chair.x + 2, chair.y - 10, 16, 10); // Chair back
+            });
+            
+            // Meeting room walls
+            ctx.strokeStyle = meetingActive ? '#00ff00' : '#666';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(meetingRoom.x, meetingRoom.y, meetingRoom.width, meetingRoom.height);
+            
+            // Meeting room label
+            ctx.fillStyle = meetingActive ? '#00ff00' : '#999';
+            ctx.font = '14px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText('MEETING ROOM', meetingRoom.x + meetingRoom.width/2, meetingRoom.y - 10);
+            
+            // Add some office decorations
+            // Plants
+            ctx.fillStyle = '#228B22';
+            ctx.fillRect(100, 100, 15, 30);
+            ctx.fillRect(700, 100, 15, 30);
+            ctx.fillRect(100, 500, 15, 30);
+            ctx.fillRect(700, 500, 15, 30);
+            
+            // Water cooler
+            ctx.fillStyle = '#4169E1';
+            ctx.fillRect(50, 300, 20, 40);
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(52, 302, 16, 20);
+        }
+        
+        function drawEmployee(employee) {
+            const { x, y, stress, focus, spriteIndex } = employee;
+            
+            // Use actual character sprites if loaded
+            if (assets.loaded && assets.characters[spriteIndex] && assets.characters[spriteIndex].complete) {
+                const sprite = assets.characters[spriteIndex];
+                
+                // Character sprite dimensions (32x48 pixels typical for pixel art characters)
+                const spriteWidth = 32;
+                const spriteHeight = 48;
+                
+                // Calculate which frame to show based on animation
+                const frameX = (Math.floor(employee.animFrame / 10) % 3) * spriteWidth; // 3 frames of animation
+                const frameY = 0; // Use first row (down direction)
+                
+                // Draw character sprite
+                ctx.drawImage(
+                    sprite,
+                    frameX, frameY, spriteWidth, spriteHeight, // Source rectangle
+                    x - 16, y - 24, spriteWidth, spriteHeight // Destination rectangle
+                );
+                
+                // Update animation frame
+                employee.animFrame++;
+            } else {
+                // Fallback to colored circles if sprites not loaded
+                const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#f0932b', '#eb4d4b'];
+                const color = colors[spriteIndex % colors.length];
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 15, 0, 2 * Math.PI);
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            
+            // Status indicators
+            // Stress indicator (red outline if high stress)
+            if (stress > 0.4) {
+                ctx.beginPath();
+                ctx.arc(x, y, 25, 0, 2 * Math.PI);
+                ctx.strokeStyle = '#ff0000';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Stress particles
+                for (let i = 0; i < 3; i++) {
+                    const angle = (Date.now() / 100 + i * 120) * Math.PI / 180;
+                    const px = x + Math.cos(angle) * 30;
+                    const py = y + Math.sin(angle) * 30;
+                    ctx.fillStyle = '#ff0000';
+                    ctx.fillRect(px - 1, py - 1, 2, 2);
+                }
+            }
+            
+            // Focus indicator (green glow if high focus)
+            if (focus > 0.8) {
+                ctx.beginPath();
+                ctx.arc(x, y, 28, 0, 2 * Math.PI);
+                ctx.strokeStyle = '#00ff00';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                
+                // Focus sparkles
+                for (let i = 0; i < 2; i++) {
+                    const angle = (Date.now() / 150 + i * 180) * Math.PI / 180;
+                    const px = x + Math.cos(angle) * 32;
+                    const py = y + Math.sin(angle) * 32;
+                    ctx.fillStyle = '#00ff00';
+                    ctx.fillRect(px - 1, py - 1, 3, 3);
+                }
+            }
+            
+            // Employee name with pixel font style
+            ctx.fillStyle = '#fff';
+            ctx.font = '10px Courier New';
+            ctx.textAlign = 'center';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 3;
+            ctx.strokeText(employee.name, x, y - 35);
+            ctx.fillText(employee.name, x, y - 35);
+            
+            // Task indicator with background
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            ctx.fillRect(x - 40, y + 25, 80, 12);
+            ctx.fillStyle = '#00ff00';
+            ctx.font = '8px Courier New';
+            ctx.fillText(employee.task, x, y + 35);
+            
+            // Productivity bar above head
+            const barWidth = 30;
+            const barHeight = 4;
+            const barX = x - barWidth / 2;
+            const barY = y - 45;
+            
+            // Background bar
+            ctx.fillStyle = '#333';
+            ctx.fillRect(barX, barY, barWidth, barHeight);
+            
+            // Productivity fill
+            const productivity = employee.productivity;
+            let barColor = '#ff0000'; // Red for low productivity
+            if (productivity > 0.6) barColor = '#ffff00'; // Yellow for medium
+            if (productivity > 0.8) barColor = '#00ff00'; // Green for high
+            
+            ctx.fillStyle = barColor;
+            ctx.fillRect(barX, barY, barWidth * productivity, barHeight);
+            
+            // Bar outline
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(barX, barY, barWidth, barHeight);
+        }
+        
+        function updateEmployees() {
+            employees.forEach(employee => {
+                // Random movement when not in meeting
+                if (!meetingParticipants.includes(employee.id)) {
+                    if (Math.random() < 0.02) { // 2% chance to move
+                        employee.targetX = Math.max(80, Math.min(canvas.width - 80, employee.x + (Math.random() - 0.5) * 100));
+                        employee.targetY = Math.max(80, Math.min(350, employee.y + (Math.random() - 0.5) * 100));
+                    }
+                }
+                
+                // Move towards target with smooth animation
+                const dx = employee.targetX - employee.x;
+                const dy = employee.targetY - employee.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance > 2) {
+                    employee.x += dx * 0.05;
+                    employee.y += dy * 0.05;
+                    
+                    // Update direction based on movement
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        employee.direction = dx > 0 ? 'right' : 'left';
+                    } else {
+                        employee.direction = dy > 0 ? 'down' : 'up';
+                    }
+                } else {
+                    // Stop animation when not moving
+                    employee.animFrame = 0;
+                }
+                
+                // Update stress and focus over time
+                employee.stress += (Math.random() - 0.5) * 0.01;
+                employee.stress = Math.max(0, Math.min(1, employee.stress));
+                
+                employee.focus += (Math.random() - 0.5) * 0.01;
+                employee.focus = Math.max(0, Math.min(1, employee.focus));
+                
+                // Update productivity based on stress and focus
+                employee.productivity = employee.focus * (1 - employee.stress * 0.5);
+            });
+        }
+        
+        function updateUI() {
+            // Update employee list
+            const employeeList = document.getElementById('employeeList');
+            employeeList.innerHTML = employees.map(emp => `
+                <div class="employee">
+                    <strong>${emp.name}</strong><br>
+                    Task: ${emp.task}<br>
+                    Stress: ${Math.round(emp.stress * 100)}%<br>
+                    Focus: ${Math.round(emp.focus * 100)}%<br>
+                    Productivity: ${Math.round(emp.productivity * 100)}%
+                </div>
+            `).join('');
+            
+            // Update metrics
+            const avgProductivity = employees.reduce((sum, emp) => sum + emp.productivity, 0) / employees.length;
+            const avgStress = employees.reduce((sum, emp) => sum + emp.stress, 0) / employees.length;
+            const avgFocus = employees.reduce((sum, emp) => sum + emp.focus, 0) / employees.length;
+            
+            document.getElementById('productivity').textContent = `Productivity: ${Math.round(avgProductivity * 100)}%`;
+            document.getElementById('stress').textContent = `Avg Stress: ${Math.round(avgStress * 100)}%`;
+            document.getElementById('focus').textContent = `Avg Focus: ${Math.round(avgFocus * 100)}%`;
+            document.getElementById('meetings').textContent = `Active Meetings: ${meetingActive ? 1 : 0}`;
+        }
+        
+        function gameLoop() {
+            animationFrame++;
+            
+            drawOffice();
+            updateEmployees();
+            
+            employees.forEach(drawEmployee);
+            
+            if (animationFrame % 60 === 0) { // Update UI every second
+                updateUI();
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Control functions
+        function addMeeting() {
+            if (!meetingActive) {
+                meetingActive = true;
+                meetingParticipants = employees.slice(0, 3).map(emp => emp.id);
+                
+                // Move participants to meeting room
+                meetingParticipants.forEach((id, index) => {
+                    const employee = employees.find(emp => emp.id === id);
+                    employee.targetX = meetingRoom.x + 50 + (index * 50);
+                    employee.targetY = meetingRoom.y + 50;
+                    employee.stress += 0.1; // Meetings increase stress
+                });
+                
+                setTimeout(() => {
+                    meetingActive = false;
+                    meetingParticipants = [];
+                    // Return to desks
+                    employees.forEach((emp, index) => {
+                        if (index < desks.length) {
+                            emp.targetX = desks[index].x + 30;
+                            emp.targetY = desks[index].y + 20;
+                        }
+                    });
+                }, 10000); // 10 second meeting
+            }
+        }
+        
+        function addInterruption() {
+            employees.forEach(emp => {
+                emp.stress += 0.15;
+                emp.focus -= 0.1;
+            });
+        }
+        
+        function increaseWorkload() {
+            employees.forEach(emp => {
+                emp.stress += 0.2;
+                emp.focus -= 0.05;
+            });
+        }
+        
+        function addEmployee() {
+            if (employees.length < 10) {
+                const tasks = ['Coding', 'Testing', 'Design', 'Planning', 'Review', 'Documentation'];
+                const names = ['Developer', 'Tester', 'Designer', 'Analyst', 'Manager', 'Intern'];
+                
+                const newEmployee = {
+                    id: employees.length + 1,
+                    name: names[Math.floor(Math.random() * names.length)],
+                    x: 100 + Math.random() * 600,
+                    y: 100 + Math.random() * 200,
+                    targetX: 100 + Math.random() * 600,
+                    targetY: 100 + Math.random() * 200,
+                    spriteIndex: Math.floor(Math.random() * 6), // Random sprite
+                    stress: Math.random() * 0.3,
+                    focus: 0.7 + Math.random() * 0.3,
+                    productivity: 0.7 + Math.random() * 0.3,
+                    task: tasks[Math.floor(Math.random() * tasks.length)],
+                    animFrame: 0,
+                    direction: 'down'
+                };
+                
+                employees.push(newEmployee);
+            }
+        }
+        
+        function removeEmployee() {
+            if (employees.length > 1) {
+                employees.pop();
+            }
+        }
+        
+        // Load assets and start the game
+        loadAssets();
+        gameLoop();
+        updateUI();
+    </script>
+</body>
+</html>

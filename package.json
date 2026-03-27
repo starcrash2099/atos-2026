@@ -1,0 +1,56 @@
+{
+  "name": "teracodex-workforce-digital-twin",
+  "version": "2.0.0",
+  "description": "A real-time workforce simulation and digital twin platform with pixel art visualization and behavioral AI",
+  "main": "workforce-demo.html",
+  "scripts": {
+    "start": "python -m http.server 8002",
+    "serve": "npx serve . -p 8002",
+    "dev": "python -m http.server 8002",
+    "build": "echo 'No build process needed - static HTML/JS/CSS'",
+    "test": "echo 'No tests specified yet'",
+    "deploy": "gh-pages -d .",
+    "lint": "eslint *.js",
+    "format": "prettier --write *.html *.js *.css *.md"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-username/teracodex.git"
+  },
+  "keywords": [
+    "workforce",
+    "digital-twin",
+    "simulation",
+    "pixel-art",
+    "behavioral-ai",
+    "productivity",
+    "analytics",
+    "hr-tech",
+    "workplace",
+    "management",
+    "visualization",
+    "canvas",
+    "javascript",
+    "html5"
+  ],
+  "author": "TERACODEX Team",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/your-username/teracodex/issues"
+  },
+  "homepage": "https://github.com/your-username/teracodex#readme",
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "prettier": "^2.0.0",
+    "gh-pages": "^4.0.0",
+    "serve": "^14.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}

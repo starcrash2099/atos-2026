@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workforce Digital Twin - Server Status</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 40px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #0a0a0a;
+            border: 2px solid #00ff00;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+            text-shadow: 0 0 10px #00ff00;
+        }
+        
+        .server-list {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .server-item {
+            background: #111;
+            border: 1px solid #00ff00;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .server-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .server-name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .status {
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status.running {
+            background: #00ff00;
+            color: #000;
+        }
+        
+        .status.installing {
+            background: #ffaa00;
+            color: #000;
+        }
+        
+        .status.error {
+            background: #ff0000;
+            color: #fff;
+        }
+        
+        .server-details {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #00cc00;
+        }
+        
+        .server-url {
+            color: #00ffff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .server-url:hover {
+            text-decoration: underline;
+        }
+        
+        .features {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+        
+        .features li {
+            margin: 5px 0;
+        }
+        
+        .refresh-btn {
+            display: block;
+            width: 200px;
+            margin: 30px auto 0;
+            padding: 15px;
+            background: #00ff00;
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .refresh-btn:hover {
+            background: #00cc00;
+        }
+        
+        .timestamp {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 WORKFORCE DIGITAL TWIN - SERVER STATUS</h1>
+        
+        <div class="server-list">
+            <div class="server-item">
+                <div class="server-header">
+                    <div class="server-name">📊 Simple Web Demo</div>
+                    <div class="status running">✓ RUNNING</div>
+                </div>
+                <div class="server-details">
+                    <strong>URL:</strong> <a href="http://localhost:8001" target="_blank" class="server-url">http://localhost:8001</a><br>
+                    <strong>Port:</strong> 8001<br>
+                    <strong>Type:</strong> Python HTTP Server<br>
+                    <strong>Description:</strong> Clean canvas-based simulation with 6 employees
+                    <ul class="features">
+                        <li>Real-time behavioral AI</li>
+                        <li>What-If control panel</li>
+                        <li>Live metrics dashboard</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="server-item">
+                <div class="server-header">
+                    <div class="server-name">🔥 Digital Twin Enterprise (LATEST)</div>
+                    <div class="status running">✓ RUNNING</div>
+                </div>
+                <div class="server-details">
+                    <strong>URL:</strong> <a href="http://localhost:8002/digital-twin-enhanced.html" target="_blank" class="server-url">http://localhost:8002/digital-twin-enhanced.html</a><br>
+                    <strong>Port:</strong> 8002<br>
+                    <strong>Type:</strong> Enterprise Edition with Enhanced UI<br>
+                    <strong>Description:</strong> Full Digital Twin with work zones, heatmaps, and smooth animations
+                    <ul class="features">
+                        <li>✓ Work Zone System (Deep Work, Collaboration, Break, High Load)</li>
+                        <li>✓ Zone-Based Behavioral Effects (focus, stress, energy)</li>
+                        <li>✓ 3-Bar Employee Indicators (stress, energy, focus)</li>
+                        <li>✓ Global KPI Dashboard (productivity, attention, cost, burnout)</li>
+                        <li>✓ Workload Heatmap Overlay (real-time visualization)</li>
+                        <li>✓ Smooth Animations (movement, transitions, effects)</li>
+                        <li>✓ Scenario Comparison Panel (before vs after)</li>
+                        <li>✓ Enterprise Terminology (professional wording)</li>
+                        <li>✓ Visual Feedback (notifications, glows, shakes)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="server-item">
+                <div class="server-header">
+                    <div class="server-name">🔥 Digital Twin v2.0</div>
+                    <div class="status running">✓ RUNNING</div>
+                </div>
+                <div class="server-details">
+                    <strong>URL:</strong> <a href="http://localhost:8002/digital-twin.html" target="_blank" class="server-url">http://localhost:8002/digital-twin.html</a><br>
+                    <strong>Documentation:</strong> <a href="http://localhost:8002/DIGITAL_TWIN_V2_GUIDE.md" target="_blank" class="server-url">Guide</a><br>
+                    <strong>Port:</strong> 8002<br>
+                    <strong>Type:</strong> Full Digital Twin System<br>
+                    <strong>Description:</strong> Complete workforce simulation with advanced analytics
+                    <ul class="features">
+                        <li>✓ Context Switching Engine (23% penalty, $50/switch)</li>
+                        <li>✓ Economic Impact Calculator (ROI, costs, losses)</li>
+                        <li>✓ Advanced Employee Model (energy, stress, focus, burnout)</li>
+                        <li>✓ Scenario Comparison System (before/after analysis)</li>
+                        <li>✓ Real-time Metrics Dashboard (4 tabs)</li>
+                        <li>✓ Godot Integration Pipeline (JSON/CSV export)</li>
+                        <li>✓ Simulation Logger (event tracking)</li>
+                        <li>✓ Optimization Suggestions (AI-driven)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="server-item">
+                <div class="server-header">
+                    <div class="server-name">🎮 SkyOffice Workforce Demo (v1.0)</div>
+                    <div class="status running">✓ RUNNING</div>
+                </div>
+                <div class="server-details">
+                    <strong>URL:</strong> <a href="http://localhost:8002/skyoffice-workforce.html" target="_blank" class="server-url">http://localhost:8002/skyoffice-workforce.html</a><br>
+                    <strong>Test Page:</strong> <a href="http://localhost:8002/test-add-employee.html" target="_blank" class="server-url">Test Add Employee</a><br>
+                    <strong>Port:</strong> 8002<br>
+                    <strong>Type:</strong> Phaser 3 + SkyOffice Assets<br>
+                    <strong>Description:</strong> Full workforce simulation with authentic SkyOffice visuals
+                    <ul class="features">
+                        <li>✓ Authentic SkyOffice character sprites (32x48px)</li>
+                        <li>✓ Detailed office tilemap with furniture</li>
+                        <li>✓ What-If Engine with all controls working</li>
+                        <li>✓ Add/Remove Employee functionality</li>
+                        <li>✓ Real-time behavioral formulas</li>
+                        <li>✓ Stress-based movement patterns</li>
+                        <li>✓ Meeting rooms & break areas</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="server-item">
+                <div class="server-header">
+                    <div class="server-name">🎮 Simple Pixel Demo</div>
+                    <div class="status running">✓ RUNNING</div>
+                </div>
+                <div class="server-details">
+                    <strong>URL:</strong> <a href="http://localhost:8002/simple-working-demo.html" target="_blank" class="server-url">http://localhost:8002/simple-working-demo.html</a><br>
+                    <strong>Port:</strong> 8002<br>
+                    <strong>Type:</strong> Simple Canvas Demo<br>
+                    <strong>Description:</strong> Lightweight pixel art visualization
+                    <ul class="features">
+                        <li>Basic pixel art characters</li>
+                        <li>Simple office layout</li>
+                        <li>Retro gaming aesthetic</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="server-item">
+                <div class="server-header">
+                    <div class="server-name">⚡ Full Stack Digital Twin</div>
+                    <div class="status running">✓ RUNNING</div>
+                </div>
+                <div class="server-details">
+                    <strong>URL:</strong> <a href="http://localhost:3000" target="_blank" class="server-url">http://localhost:3000</a><br>
+                    <strong>Port:</strong> 3000<br>
+                    <strong>Type:</strong> Node.js + Colyseus<br>
+                    <strong>Description:</strong> Multiplayer simulation server
+                    <ul class="features">
+                        <li>Real-time WebSocket sync</li>
+                        <li>Colyseus game server</li>
+                        <li>Scalable architecture</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="server-item">
+                <div class="server-header">
+                    <div class="server-name">🏢 SkyOffice Server</div>
+                    <div class="status running">✓ RUNNING</div>
+                </div>
+                <div class="server-details">
+                    <strong>URL:</strong> <span class="server-url">ws://localhost:2567</span><br>
+                    <strong>Port:</strong> 2567<br>
+                    <strong>Type:</strong> Colyseus WebSocket Server<br>
+                    <strong>Description:</strong> Full office simulation backend
+                    <ul class="features">
+                        <li>Conference rooms & desks</li>
+                        <li>Proximity chat system</li>
+                        <li>Multiplayer support</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="server-item">
+                <div class="server-header">
+                    <div class="server-name">🎨 SkyOffice Client</div>
+                    <div class="status installing">⏳ INSTALLING</div>
+                </div>
+                <div class="server-details">
+                    <strong>Status:</strong> Installing dependencies with --legacy-peer-deps<br>
+                    <strong>Type:</strong> React + Phaser 3 Client<br>
+                    <strong>Description:</strong> Full office visualization (like your screenshots)
+                    <ul class="features">
+                        <li>Detailed office layouts</li>
+                        <li>Conference rooms with furniture</li>
+                        <li>Animated characters</li>
+                        <li>Interactive whiteboard</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <button class="refresh-btn" onclick="location.reload()">🔄 REFRESH STATUS</button>
+        
+        <div class="timestamp">
+            Last updated: <span id="timestamp"></span>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+    </script>
+</body>
+</html>
